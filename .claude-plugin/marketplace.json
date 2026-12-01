@@ -1,0 +1,15 @@
+{
+  "name": "ark-tms",
+  "owner": {
+    "name": "ARK TMS",
+    "url": "https://arktms.com"
+  },
+  "plugins": [
+    {
+      "name": "ark",
+      "source": "./",
+      "description": "Official ARK TMS plugin for freight brokerages — remote MCP connection with OAuth and freight brokerage playbooks.",
+      "version": "1.0.0"
+    }
+  ]
+}

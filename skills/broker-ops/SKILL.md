@@ -1,0 +1,48 @@
+---
+name: broker-ops
+description: Run daily freight brokerage operations in ARK TMS — orient on workspace context, triage work queues and alerts, search across entities, and pull operational or aging reports.
+---
+
+# Broker Operations Playbook
+
+Use this playbook when a user asks for a daily briefing, open exceptions, cross-entity lookup, or operational reporting in ARK TMS.
+
+## 1. Orient First
+
+- Call `ark_get_current_context` at the start of a session whenever the user's organization, visible teams, active permissions, or granted scopes are not yet known.
+- If a requested action is unavailable because of permissions or OAuth scope presets (for example, an Operations session asked to run an Admin or money-movement action), explain clearly which capability is not enabled on the current connection instead of retrying blindly.
+
+## 2. Daily Triage Workflow
+
+1. Call `ark_get_work_queue` to pull prioritized brokerage items needing attention.
+2. Call `ark_list_notifications` to check unread operational alerts (mark items read with `ark_mark_notifications_read` only when the user asks).
+3. Check compliance and settlement bottlenecks with `ark_list_pod_review_queue` and `ark_list_pay_holds`.
+4. Group findings by urgency:
+   - Loads missing carrier assignment or approaching pickup/delivery windows
+   - Active tracking or delivery exceptions
+   - Pending POD reviews or open pay holds blocking billing
+   - Aging receivables or payables needing follow-up
+
+## 3. Fast Cross-Entity Search
+
+- Use `ark_search` when the user gives a partial reference number, company name, load number, or contact and you are not sure which entity type it belongs to.
+- Narrow directly to `ark_search_loads` (supports load numbers, `customerReferenceNumber`, `purchaseOrderNumber`, and `billOfLading`) and `ark_get_load` for full load details.
+- Use `ark_search_docs` when the user asks how a specific ARK workflow or policy behaves.
+
+## 4. Operational & Financial Reporting
+
+- Use `ark_get_report` for standard brokerage reports (loads, revenue, margin, carrier, customer, and operational summaries).
+- Use `ark_list_aging_rows` for AR/AP aging snapshots and overdue balance breakdowns.
+- Use `ark_get_tracking_usage` for tracking volume and provider consumption.
+- Use `ark_query_audit_log` and `ark_get_audit_event` when investigating who changed a load, quote, carrier, or billing record and when.
+
+## 5. User Permissions (Admin Sessions)
+
+- When an org admin asks to inspect or update a teammate's permissions, look up the user with `ark_search_users`, read their current permissions with `ark_get_user_settings` (`section: "permissions"`), confirm the exact delta, and then call `ark_update_user_permissions`.
+- **`enabledPermissionIds` is a full replacement list, not a patch** — always start from the user's current enabled permission IDs so existing permissions are not accidentally wiped.
+
+## Guardrails
+
+- Present concise, scannable tables with load numbers, customer names, carrier names, amounts, and next recommended action.
+- Never extrapolate missing rates, stop times, or statuses—quote only values returned by ARK tools.
+- Ask for explicit confirmation before modifying records, sending external messages, or dismissing notifications.

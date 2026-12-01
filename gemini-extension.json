@@ -1,0 +1,13 @@
+{
+  "name": "ark",
+  "version": "1.0.0",
+  "description": "Official ARK TMS extension for freight brokerages — connect via remote MCP with OAuth and freight brokerage skills.",
+  "mcpServers": {
+    "ark": {
+      "httpUrl": "https://arktms.com/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}

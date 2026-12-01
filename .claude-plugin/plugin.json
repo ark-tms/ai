@@ -1,0 +1,23 @@
+{
+  "name": "ark",
+  "displayName": "ARK TMS",
+  "version": "1.0.0",
+  "description": "Official ARK TMS plugin for freight brokerages — connect via remote MCP with OAuth and freight brokerage skills.",
+  "icon": "./assets/logo.png",
+  "author": {
+    "name": "ARK TMS",
+    "url": "https://arktms.com"
+  },
+  "homepage": "https://arktms.com",
+  "repository": "https://github.com/ark-tms/ai",
+  "license": "MIT",
+  "keywords": [
+    "freight",
+    "logistics",
+    "tms",
+    "brokerage",
+    "mcp",
+    "ark-tms"
+  ],
+  "mcpServers": "./.mcp.json"
+}

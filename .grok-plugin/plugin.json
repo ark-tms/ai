@@ -1,0 +1,23 @@
+{
+  "$schema": "https://grok.com/schemas/plugin.schema.json",
+  "name": "ark",
+  "version": "1.0.0",
+  "description": "Official ARK TMS plugin for freight brokerages — connect via remote MCP with OAuth and freight brokerage skills.",
+  "author": {
+    "name": "ARK TMS",
+    "url": "https://arktms.com"
+  },
+  "homepage": "https://arktms.com",
+  "repository": "https://github.com/ark-tms/ai",
+  "license": "MIT",
+  "keywords": [
+    "ark",
+    "ark-tms",
+    "freight",
+    "logistics",
+    "tms",
+    "brokerage",
+    "dispatch",
+    "mcp"
+  ]
+}

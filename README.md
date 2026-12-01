@@ -1,0 +1,110 @@
+# ARK TMS Plugin
+
+Official agent plugin, remote MCP configuration, and freight brokerage skills for [ARK TMS](https://arktms.com).
+
+Connect AI assistants and autonomous agents directly to your ARK TMS workspace over remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) with OAuth 2.1 authentication, live role/permission enforcement, and six freight brokerage playbooks.
+
+## What's Included
+
+- **Remote MCP Configuration ([`.mcp.json`](./.mcp.json), [`mcp_config.json`](./mcp_config.json), [`gemini-extension.json`](./gemini-extension.json))** — Connects to `https://arktms.com/mcp` over Streamable HTTP with browser-based OAuth 2.1 (PKCE). No static secrets are stored in this repository.
+- **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all six brokerage skills in one step across Grok Build / Grok Bot, Claude Code & Cowork, Antigravity, Gemini CLI, OpenAI Codex, and Cursor.
+- **Freight Brokerage Skills ([`skills/`](./skills))** — Six domain playbooks with built-in confirmation guardrails:
+  - [`broker-ops`](./skills/broker-ops/SKILL.md) — Daily work queue triage, morning exceptions, global search, and operational reporting.
+  - [`load-dispatch-tracking`](./skills/load-dispatch-tracking/SKILL.md) — Load creation, carrier assignment, rate confirmations (e-sign default), live tracking, and exception handling.
+  - [`spot-quoting`](./skills/spot-quoting/SKILL.md) — Spot quotes, lane rate insights, load board postings, bid comparison, and awarding loads.
+  - [`carrier-vetting`](./skills/carrier-vetting/SKILL.md) — Carrier search, DOT/MC verification, safety checks, onboarding invites, and compliance reviews.
+  - [`billing-ar-ap`](./skills/billing-ar-ap/SKILL.md) — Customer invoicing, collections, factoring, carrier settlements, POD reviews, pay holds, and QuickBooks sync.
+  - [`edi-operations`](./skills/edi-operations/SKILL.md) — EDI 204 tender triage, accept/decline responses, load creation, 214 status updates, and trading partner connections.
+
+## Installation
+
+Installing the **plugin** (recommended) adds both the ARK MCP server and all six freight brokerage skills together.
+
+### Grok Build & Grok Bot
+
+**Grok Build (CLI / TUI):**
+
+```bash
+grok plugin marketplace add ark-tms/ai
+grok plugin install ark --trust
+```
+
+**Grok Bot:**
+
+Install **ARK TMS** from **Connect Apps / Plugins Marketplace** once listed, or connect the remote MCP server directly at `https://arktms.com/mcp` with OAuth.
+
+### Claude Code & Cowork
+
+```text
+/plugin marketplace add ark-tms/ai
+/plugin install ark@ark-tms
+```
+
+After installing, run `/mcp` and sign in through the OAuth prompt with your ARK TMS account.
+
+### Antigravity
+
+```bash
+agy plugin install https://github.com/ark-tms/ai
+```
+
+Antigravity automatically registers the remote MCP server (`mcp_config.json`) and all six skills (`skills/`). Complete the OAuth sign-in prompt when connecting.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/ark-tms/ai
+```
+
+Then authenticate with `/mcp auth ark` inside Gemini CLI.
+
+### OpenAI Codex
+
+Install the plugin from `ark-tms/ai` (or add `.mcp.json` and `skills/` to your Codex configuration), then complete OAuth sign-in when prompted.
+
+### Cursor
+
+Install from the Plugins panel, or sideload locally:
+
+```bash
+git clone https://github.com/ark-tms/ai.git ~/.cursor/plugins/local/ark
+```
+
+Then reload the window and sign in via OAuth.
+
+### Web Connectors (Tools Only)
+
+Web-only chat clients that do not load plugin skill bundles (such as Claude web, ChatGPT web, and Grok web) can still connect directly to the remote MCP server using OAuth:
+
+```text
+https://arktms.com/mcp
+```
+
+### Narrowing Tools by Area (Optional)
+
+ARK TMS automatically filters tools by your live ARK permissions, OAuth scopes, and organization MCP policy. For clients with strict tool-count limits, you can narrow a connection to specific operational areas (`Core` tools are always included):
+
+- **Query parameter (for header-less clients):**
+  ```text
+  https://arktms.com/mcp?areas=loads,quotes
+  ```
+- **HTTP header:**
+  ```text
+  X-ARK-MCP-Areas: loads,quotes
+  ```
+
+Supported areas: `core`, `loads`, `quotes`, `edi`, `directory`, `carriers`, `receivables`, `payables`, `accounting`, `reports`, `admin`.
+
+## Permissions & Safety
+
+- **OAuth-first authentication** — Credentials are never checked into this repository. Every request runs as the signed-in ARK TMS user.
+- **Least-privilege presets** — Start with the **Operations** consent preset for day-to-day dispatch and quoting, or **Read-only** for reporting and visibility. Admin settings, money movement, and carrier onboarding approval require explicit elevated scopes and matching ARK permissions.
+- **Preview before side effects** — Included skills instruct agents to confirm with you before sending external emails, issuing rate confirmations, awarding bids, generating ACH/check payments, issuing credits or write-offs, or deleting records.
+
+## Security
+
+See [SECURITY.md](./SECURITY.md) for responsible disclosure instructions.
+
+## License
+
+[MIT](./LICENSE)

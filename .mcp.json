@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ark": {
+      "type": "http",
+      "url": "https://arktms.com/mcp"
+    }
+  }
+}
