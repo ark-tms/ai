@@ -2,23 +2,25 @@
 
 Official agent plugin, remote MCP configuration, and freight brokerage skills for [ARK TMS](https://arktms.com).
 
-Connect AI assistants and autonomous agents directly to your ARK TMS workspace over remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) with OAuth 2.1 authentication, live role/permission enforcement, and six freight brokerage playbooks.
+Connect AI assistants and autonomous agents directly to your ARK TMS workspace over remote [Model Context Protocol (MCP)](https://modelcontextprotocol.io) with OAuth 2.1 authentication, live role/permission enforcement, and role-specific skills for freight brokerage operations and REST API integrations.
 
 ## What's Included
 
 - **Remote MCP Configuration ([`.mcp.json`](./.mcp.json), [`mcp_config.json`](./mcp_config.json), [`gemini-extension.json`](./gemini-extension.json))** — Connects to `https://arktms.com/mcp` over Streamable HTTP with browser-based OAuth 2.1 (PKCE). No static secrets are stored in this repository.
-- **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all six brokerage skills in one step across Grok Build / Grok Bot, Claude Code & Cowork, Antigravity, Gemini CLI, OpenAI Codex, and Cursor.
-- **Freight Brokerage Skills ([`skills/`](./skills))** — Six domain playbooks with built-in confirmation guardrails:
+- **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all bundled skills in one step across Grok Build / Grok Bot, Claude Code & Cowork, Antigravity, Gemini CLI, OpenAI Codex, and Cursor.
+- **Freight Brokerage MCP Skills ([`skills/`](./skills))** — Six domain playbooks with built-in confirmation guardrails for operating ARK TMS via MCP:
   - [`broker-ops`](./skills/broker-ops/SKILL.md) — Daily work queue triage, morning exceptions, global search, and operational reporting.
   - [`load-dispatch-tracking`](./skills/load-dispatch-tracking/SKILL.md) — Load creation, carrier assignment, rate confirmations (e-sign default), live tracking, and exception handling.
   - [`spot-quoting`](./skills/spot-quoting/SKILL.md) — Spot quotes, lane rate insights, load board postings, bid comparison, and awarding loads.
   - [`carrier-vetting`](./skills/carrier-vetting/SKILL.md) — Carrier search, DOT/MC verification, safety checks, onboarding invites, and compliance reviews.
   - [`billing-ar-ap`](./skills/billing-ar-ap/SKILL.md) — Customer invoicing, collections, factoring, carrier settlements, POD reviews, pay holds, and QuickBooks sync.
   - [`edi-operations`](./skills/edi-operations/SKILL.md) — EDI 204 tender triage, accept/decline responses, load creation, 214 status updates, and trading partner connections.
+- **Developer Integration Skill** — Triggered only when writing server-side code against REST API v1 (never for live MCP brokerage ops):
+  - [`ark-rest-api`](./skills/ark-rest-api/SKILL.md) — Auth, `Idempotency-Key`, conflict recovery, and machine-readable OpenAPI / per-endpoint Markdown docs for `https://arktms.com/api/v1`.
 
 ## Installation
 
-Installing the **plugin** (recommended) adds both the ARK MCP server and all six freight brokerage skills together.
+Installing the **plugin** (recommended) adds both the ARK MCP server and all bundled skills together.
 
 ### Grok Build & Grok Bot
 
@@ -48,7 +50,7 @@ After installing, run `/mcp` and sign in through the OAuth prompt with your ARK 
 agy plugin install https://github.com/ark-tms/ai
 ```
 
-Antigravity automatically registers the remote MCP server (`mcp_config.json`) and all six skills (`skills/`). Complete the OAuth sign-in prompt when connecting.
+Antigravity automatically registers the remote MCP server (`mcp_config.json`) and bundled skills (`skills/`). Complete the OAuth sign-in prompt when connecting.
 
 ### Gemini CLI
 
@@ -100,6 +102,12 @@ Supported areas: `core`, `loads`, `quotes`, `edi`, `directory`, `carriers`, `rec
 - **OAuth-first authentication** — Credentials are never checked into this repository. Every request runs as the signed-in ARK TMS user.
 - **Least-privilege presets** — Start with the **Operations** consent preset for day-to-day dispatch and quoting, or **Read-only** for reporting and visibility. Admin settings, money movement, and carrier onboarding approval require explicit elevated scopes and matching ARK permissions.
 - **Preview before side effects** — Included skills instruct agents to confirm with you before sending external emails, issuing rate confirmations, awarding bids, generating ACH/check payments, issuing credits or write-offs, or deleting records.
+
+## Developer Docs (REST API & MCP)
+
+- **Agent entrypoint:** [`https://arktms.com/llms-api.txt`](https://arktms.com/llms-api.txt)
+- **OpenAPI 3.1 contract:** [`https://arktms.com/api/v1/openapi.json`](https://arktms.com/api/v1/openapi.json)
+- **Developer portal:** [`https://arktms.com/developer`](https://arktms.com/developer)
 
 ## Security
 
