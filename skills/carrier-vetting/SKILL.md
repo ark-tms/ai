@@ -10,7 +10,7 @@ Use this playbook when qualifying a carrier before dispatch, checking compliance
 ## 1. Search & Vetting Checks
 
 1. Look up the carrier with `ark_search_carriers` (using company name, `dotNumber`, `mcNumber`, or SCAC).
-2. Fetch vetting details with `ark_get_carrier` — it returns a compact profile unless you pass `include` sections (for example `include: ["risk_card", "authority", "insurance", "onboarding", "review_metrics", "verified_dispatch_emails"]`; also supports `reviews` and `files`).
+2. Fetch profile and vetting details with `ark_get_carrier` — by default it returns full ARK profile linkages (primary and billing addresses, dispatchers, drivers, payment terms, factoring company, and ARK insurance/authority); pass `include` for external compliance and vetting sections (for example `include: ["risk_card", "authority", "insurance", "onboarding", "review_metrics", "verified_dispatch_emails"]`; also supports `reviews` and `files`).
 3. Check whether the carrier is active, flagged do-not-use, or linked to a factoring company (`factoringCompanyId` — look up factoring profiles via `ark_search_factoring_companies`).
 4. Pull FMCSA safety and history records using `ark_list_carrier_safety_records` with the required `dataset` parameter (`"inspections"`, `"crashes"`, `"fleet"`, or `"history"`), and inspect stored compliance files with `ark_get_carrier_file_download_url`.
 5. Summarize key risk indicators clearly: authority status, insurance coverage/expiration, safety rating or out-of-service indicators, and internal review history.

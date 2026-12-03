@@ -16,11 +16,11 @@ Use this playbook when handling incoming EDI 204 tenders, transmitting EDI 214 s
 ## 2. Respond & Build Loads
 
 - **Confirm with the user before calling `ark_respond_to_edi_tender`** (EDI 990 accept or decline) — specify tender ID, partner, lane, dates, rate, and decline reason (if declining).
-- Once accepted, create the corresponding ARK load with `ark_build_load_from_edi_tender` and inspect the created load via `ark_get_load`.
+- Once accepted, create the corresponding ARK load with `ark_build_load_from_edi_tender` and inspect the created load and its stops via `ark_get_load`.
 
 ## 3. Send EDI 214 Status Updates
 
-- Verify the latest load stop timestamps via `ark_get_load` (and record missing stop arrival/departure times with `ark_record_load_stop_event` if needed).
+- Verify the latest load stop appointments, actuals, and live ETAs via `ark_get_load` (stops are returned in `sections.stops`; pass `include: ["tracking", "notes"]` if you also need tracking session status or dispatch notes), and record missing stop arrival/departure times with `ark_record_load_stop_event` if needed.
 - **Confirm the status code, stop, timestamp, and load number before calling `ark_send_edi_status_update`.**
 
 ## 4. Partner Onboarding Requests

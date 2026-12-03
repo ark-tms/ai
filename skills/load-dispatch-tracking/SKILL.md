@@ -9,7 +9,7 @@ Use this playbook when creating loads, covering freight with carriers, sending r
 
 ## 1. Lookup & Load Creation
 
-- Search existing loads with `ark_search_loads` and inspect full stops, dispatches, charges, and tracking with `ark_get_load`.
+- Search existing loads with `ark_search_loads` and inspect load details with `ark_get_load` — `ark_get_load` always returns `activeDispatch` (carrier name, driver, dispatcher, truck/trailer) and ordered stops (scheduled appointments, actual arrival/departure times, live ETAs, and facility/receiver details) in `sections.stops`, and accepts `include` for additional sections (`["tracking", "tracking_session", "notes", "files", "bids", "vendor_expenses", "notification_settings", "billing_documents", "billing_readiness"]`).
 - Before creating loads with `ark_create_loads`, look up existing customers (`ark_search_customers`) and facilities (`ark_search_locations`) so IDs match cleanly instead of creating duplicates.
 - Map customer reference numbers to `customerReferenceNumber`, PO numbers to `purchaseOrderNumber`, BOL numbers to `billOfLading`, and reefer ranges to `temperatureMin` / `temperatureMax`.
 - Use `ark_update_load`, `ark_update_load_stop`, `ark_save_load_route_segments`, and `ark_recalculate_load_miles` for schedule or routing changes.
