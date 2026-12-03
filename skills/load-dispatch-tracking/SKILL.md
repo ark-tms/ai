@@ -14,7 +14,7 @@ Use this playbook when creating loads, covering freight with carriers, sending r
 - Map customer reference numbers to `customerReferenceNumber`, PO numbers to `purchaseOrderNumber`, BOL numbers to `billOfLading`, and reefer ranges to `temperatureMin` / `temperatureMax`.
 - Use `ark_update_load`, `ark_update_load_stop`, `ark_save_load_route_segments`, and `ark_recalculate_load_miles` for schedule or routing changes.
   - When updating stop schedules via `ark_update_load_stop`, pass `schedule` with `expectedVersion`, `mutationId`, and `commands` (such as `set-fcfs` or `set-appointment`) — do **not** send legacy `schedulingType`.
-- Attach load documents (such as tenders, BOLs, PODs, lumper receipts, or rate confirmations) with `ark_upload_load_file` (or `ark_prepare_load_file_upload` + `ark_finalize_load_file_upload` for larger files), and inspect stored load files with `ark_get_load_file_download_url`.
+- Attach load documents (such as tenders, BOLs, PODs, lumper receipts, or rate confirmations) with `ark_upload_load_file` (1-step base64 upload up to 2.5 MiB), or for larger files when HTTP/shell upload access is available, run `ark_prepare_load_file_upload` → HTTP `PUT` to `signedUrl` → `ark_finalize_load_file_upload`. Customer billing document types (`Load Tender`, `Rate Approval`, `Invoice`, `Remittance`) also require `receivables:write`. Inspect stored load files with `ark_get_load_file_download_url`.
 
 ## 2. Carrier Assignment & Rate Confirmations
 
