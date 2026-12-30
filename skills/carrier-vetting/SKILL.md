@@ -1,34 +1,34 @@
 ---
 name: carrier-vetting
-description: Vet carriers by DOT/MC number, review safety records and compliance documents, manage carrier onboarding invitations, and coordinate onboarding approvals in ARK TMS.
+description: Vet carriers by DOT/MC number, review safety records, lane history, freight modes, and compliance documents, manage unified carrier onboarding invitations, and coordinate onboarding approvals in ARK TMS.
 ---
 
 # Carrier Vetting & Onboarding Playbook
 
-Use this playbook when qualifying a carrier before dispatch, checking compliance or safety records, sending an onboarding invite, or approving/rejecting onboarding packets.
+Use this playbook when qualifying a carrier before dispatch, checking compliance or safety records, managing freight modes, sending an onboarding invite, or approving/rejecting onboarding packets.
 
-## 1. Search & Vetting Checks
+## 1. Search, Vetting & Activity
 
-1. Look up the carrier with `ark_search_carriers` (using company name, `dotNumber`, `mcNumber`, or SCAC).
-2. Fetch profile and vetting details with `ark_get_carrier` — by default it returns full ARK profile linkages (primary and billing addresses, dispatchers, drivers, payment terms, factoring company, and ARK insurance/authority); pass `include` for external compliance and vetting sections (for example `include: ["risk_card", "authority", "insurance", "onboarding", "review_metrics", "verified_dispatch_emails"]`; also supports `reviews` and `files`).
-3. Check whether the carrier is active, flagged do-not-use, or linked to a factoring company (`factoringCompanyId` — look up factoring profiles via `ark_search_factoring_companies`).
-4. Pull FMCSA safety and history records using `ark_list_carrier_safety_records` with the required `dataset` parameter (`"inspections"`, `"crashes"`, `"fleet"`, or `"history"`). Inspect stored compliance files with `ark_get_carrier_file_download_url`, and upload carrier documents with `ark_upload_carrier_file` (1-step base64 upload up to 2.5 MiB) or, for larger files when HTTP/shell upload access is available, `ark_prepare_carrier_file_upload` → HTTP `PUT` to `signedUrl` → `ark_finalize_carrier_file_upload`.
-5. Summarize key risk indicators clearly: authority status, insurance coverage/expiration, safety rating or out-of-service indicators, and internal review history.
+1. Look up existing carriers with `ark_search_carriers` (name, DOT, MC, SCAC, `modes`, or `active`; pass `active: false` with `include: ["safety"]` to audit inactive or pending carriers) and search public FMCSA records with `ark_search_fmcsa_carriers` (by name, USDOT, or MC/MX/FF docket).
+2. Fetch profile and vetting details with `ark_get_carrier` — returns freight `modes`, addresses, dispatchers, drivers, payment terms, factoring company (`factoringCompanyId` → `ark_search_factoring_companies`), lifecycle state (`needsReview`, `onboardingSource`, `activeStateOwner`, `activeStateReason`), and ARK insurance/authority. Pass `include` for `risk_card`, `authority`, `insurance`, `onboarding` (defaults to `detail: "summary"`; use `sectionOptions.onboarding` for `detail: "full"` or specific `parts`), `review_metrics`, `reviews`, `files`, `verified_dispatch_emails` (when MyCarrierPortal is enabled), and `lane_history`.
+3. Use `ark_get_carrier_activity` for ARK profile/status/compliance/onboarding change history, and `ark_list_carrier_safety_records` (`dataset: "inspections" | "crashes" | "fleet" | "history"`) for FMCSA records.
+4. Download stored compliance files via `ark_get_carrier_file_download_url`; upload carrier files via `ark_upload_carrier_file` (1-step base64 up to 2.5 MiB) or, for larger files with HTTP/shell upload access, `ark_prepare_carrier_file_upload` → HTTP `PUT` to `signedUrl` → `ark_finalize_carrier_file_upload`.
+5. Summarize risk indicators clearly: authority status, insurance coverage/expiration, safety rating or out-of-service indicators, active/DNU state, and internal review history.
 
-## 2. Carrier Onboarding & Invites
+## 2. Unified Carrier Onboarding & Invites
 
 - Review open invites with `ark_list_carrier_invites`.
-- Preview before sending:
-  - Direct ARK invite: `ark_preview_carrier_invite` before `ark_create_carrier_invite` (or `ark_resend_carrier_invite` / `ark_cancel_carrier_invite`).
-  - Provider-backed onboarding (such as RMIS/Highway): `ark_preview_carrier_provider_onboarding` and `ark_get_rmis_registration_steps` before `ark_invite_carrier_provider_onboarding`.
-- Refresh external compliance data with `ark_sync_carrier_provider_profile` or import contacts via `ark_import_carrier_onboarding_contact`.
+- Always preview first with `ark_preview_carrier_onboarding` — it routes through the org's active integration (Highway, RMIS, MyCarrierPortal, or ARK self-service) and checks DNU and already-onboarded state (also call `ark_get_rmis_registration_steps` when RMIS needs registration step selection).
+- If the carrier is already onboarded in an external provider, refresh via `ark_sync_carrier_provider_profile`; otherwise send the invite with `ark_invite_carrier_onboarding` (manage pending self-service invites with `ark_resend_carrier_invite` / `ark_cancel_carrier_invite`; import contacts via `ark_import_carrier_onboarding_contact`).
+- Self-service onboarding supports US, Canadian, and Mexican carriers via `domicileCountry` (`USA` | `CAN` | `MEX`) and `operatingCountries` — Canada-only and Mexico-only carriers do not require a USDOT number.
 
-## 3. Profile Updates, Reviews & Approval Decisions
+## 3. Profile Updates, Modes, Reviews & Approvals
 
-- Add or update carrier directory records via `ark_create_carrier` / `ark_update_carrier` and log post-load feedback via `ark_create_carrier_review`.
-- **Approving or rejecting carrier onboarding (`ark_approve_carrier_onboarding`, `ark_reject_carrier_onboarding`) requires elevated permissions/scopes and explicit user confirmation.** Always present the complete safety and document summary before asking the user to approve or reject.
+- Create or update directory records via `ark_create_carrier` / `ark_update_carrier` (supports `modes`), update freight modes directly with `ark_set_carrier_modes` (**full replacement** — include existing modes when adding new ones), and log post-load feedback via `ark_create_carrier_review`.
+- **`ark_update_carrier` cannot toggle `active` or `doNotUse`.** Use `ark_approve_carrier_onboarding` (requires `carriers:approve` and approver permissions; activates carriers pending onboarding review across self-service, Highway, RMIS, or MyCarrierPortal, and refuses `doNotUse`) or `ark_reject_carrier_onboarding` (self-service rejection -> marks `doNotUse`). For manual activation or DNU changes outside pending onboarding review, direct the user to Edit Carrier in the ARK UI.
 
 ## Guardrails
 
 - Never recommend dispatching a carrier flagged `doNotUse`, inactive, or missing verified authority/insurance without calling out the risk prominently.
+- Always present the complete safety and document summary before asking the user to approve or reject onboarding.
 - Always confirm before emailing onboarding invitations, approving or rejecting onboarding, or modifying factoring/payment details.
