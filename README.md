@@ -8,15 +8,16 @@ Connect AI assistants and autonomous agents directly to your ARK TMS workspace o
 
 - **Remote MCP Configuration ([`.mcp.json`](./.mcp.json), [`mcp_config.json`](./mcp_config.json), [`gemini-extension.json`](./gemini-extension.json))** — Connects to `https://arktms.com/mcp` over Streamable HTTP with browser-based OAuth 2.1 (PKCE). No static secrets are stored in this repository.
 - **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all bundled skills in one step across Grok Build / Grok Bot, Claude Code & Cowork, Antigravity, Gemini CLI, OpenAI Codex, and Cursor.
-- **Freight Brokerage MCP Skills ([`skills/`](./skills))** — Six domain playbooks with built-in confirmation guardrails for operating ARK TMS via MCP:
-  - [`broker-ops`](./skills/broker-ops/SKILL.md) — Daily work queue triage, morning exceptions, global search, and operational reporting.
-  - [`load-dispatch-tracking`](./skills/load-dispatch-tracking/SKILL.md) — Load creation, carrier assignment, rate confirmations (e-sign default), live tracking, and exception handling.
-  - [`spot-quoting`](./skills/spot-quoting/SKILL.md) — Spot quotes, lane rate insights, load board postings, bid comparison, and awarding loads.
-  - [`carrier-vetting`](./skills/carrier-vetting/SKILL.md) — Carrier search, DOT/MC verification, safety checks, onboarding invites, and compliance reviews.
-  - [`billing-ar-ap`](./skills/billing-ar-ap/SKILL.md) — Customer invoicing, collections, factoring, carrier settlements, POD reviews, pay holds, and QuickBooks sync.
+- **Freight Brokerage MCP Skills ([`skills/`](./skills))** — Seven domain playbooks with built-in confirmation guardrails for operating ARK TMS via MCP:
+  - [`broker-ops`](./skills/broker-ops/SKILL.md) — Daily work queue triage, load and entity activity history, customer portal controls, global search, and operational/financial reporting.
+  - [`load-dispatch-tracking`](./skills/load-dispatch-tracking/SKILL.md) — Multi-equipment and drayage/intermodal load creation, carrier assignment, rate confirmations (e-sign default), live tracking, and exception handling.
+  - [`lanes`](./skills/lanes/SKILL.md) — Lane pricing history, network and FMCSA carrier sourcing, backhaul/empty-truck lookup, and live market rates.
+  - [`spot-quoting`](./skills/spot-quoting/SKILL.md) — Spot quotes, lane rate insights, load board postings, bid comparison, quote funnel reporting, and awarding loads.
+  - [`carrier-vetting`](./skills/carrier-vetting/SKILL.md) — Carrier search, DOT/MC and FMCSA verification, freight modes, safety checks, unified onboarding invites, and compliance approvals.
+  - [`billing-ar-ap`](./skills/billing-ar-ap/SKILL.md) — Customer invoicing, payment fees, collections, connected factoring providers (e.g., Denim), carrier settlements, POD reviews, pay holds, and QuickBooks sync/payment linking.
   - [`edi-operations`](./skills/edi-operations/SKILL.md) — EDI 204 tender triage, accept/decline responses, load creation, 214 status updates, and trading partner connections.
 - **Developer Integration Skill** — Triggered only when writing server-side code against REST API v1 (never for live MCP brokerage ops):
-  - [`ark-rest-api`](./skills/ark-rest-api/SKILL.md) — Auth, `Idempotency-Key`, conflict recovery, and machine-readable OpenAPI / per-endpoint Markdown docs for `https://arktms.com/api/v1`.
+  - [`ark-rest-api`](./skills/ark-rest-api/SKILL.md) — Personal API key auth, `Idempotency-Key`, structured error/conflict recovery, and machine-readable OpenAPI / per-endpoint Markdown docs for `https://arktms.com/api/v1`.
 
 ## Installation
 
@@ -84,7 +85,7 @@ https://arktms.com/mcp
 
 ### Narrowing Tools by Area (Optional)
 
-ARK TMS automatically filters tools by your live ARK permissions, OAuth scopes, and organization MCP policy. For clients with strict tool-count limits, you can narrow a connection to specific operational areas (`Core` tools are always included):
+ARK TMS automatically filters `tools/list` by your live ARK permissions, team visibility, OAuth scopes, organization MCP policy, and enabled integrations/features. For clients with strict tool-count limits, you can narrow a connection to specific operational areas (`Core` tools are always included; `X-ARK-MCP-Areas` takes precedence if both are sent):
 
 - **Query parameter (for header-less clients):**
   ```text
@@ -101,7 +102,7 @@ Supported areas: `core`, `loads`, `quotes`, `edi`, `directory`, `carriers`, `rec
 
 - **OAuth-first authentication** — Credentials are never checked into this repository. Every request runs as the signed-in ARK TMS user.
 - **Least-privilege presets** — Start with the **Operations** consent preset for day-to-day dispatch and quoting, or **Read-only** for reporting and visibility. Admin settings, money movement, and carrier onboarding approval require explicit elevated scopes and matching ARK permissions.
-- **Preview before side effects** — Included skills instruct agents to confirm with you before sending external emails, issuing rate confirmations, awarding bids, generating ACH/check payments, issuing credits or write-offs, or deleting records.
+- **Preview before side effects** — Included skills instruct agents to confirm with you before sending external emails, issuing rate confirmations, awarding bids, submitting factored loads, linking QuickBooks payments, generating ACH/check payments, issuing credits or write-offs, or deleting records.
 
 ## Developer Docs (REST API & MCP)
 
