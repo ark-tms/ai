@@ -7,7 +7,7 @@ Connect AI assistants and autonomous agents directly to your ARK TMS workspace o
 ## What's Included
 
 - **Remote MCP Configuration ([`.mcp.json`](./.mcp.json), [`mcp_config.json`](./mcp_config.json), [`gemini-extension.json`](./gemini-extension.json))** — Connects to `https://arktms.com/mcp` over Streamable HTTP with browser-based OAuth 2.1 (PKCE). No static secrets are stored in this repository.
-- **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all bundled skills in one step across Grok Build / Grok Bot, Claude Code & Cowork, Antigravity, Gemini CLI, OpenAI Codex, and Cursor.
+- **Cross-Client Plugin Manifests** — Installs both the ARK MCP server and all bundled skills in one step across Grok Build (formerly Cursor) / Grok Bot, Claude Code / Cowork / Duet, Antigravity, and OpenAI Codex / ChatGPT Dot.
 - **Freight Brokerage MCP Skills ([`skills/`](./skills))** — Seven domain playbooks with built-in confirmation guardrails for operating ARK TMS via MCP:
   - [`broker-ops`](./skills/broker-ops/SKILL.md) — Daily work queue triage, load and entity activity history, customer portal controls, global search, and operational/financial reporting.
   - [`load-dispatch-tracking`](./skills/load-dispatch-tracking/SKILL.md) — Multi-equipment and drayage/intermodal load creation, carrier assignment, rate confirmations (e-sign default), live tracking, and exception handling.
@@ -32,42 +32,11 @@ grok plugin marketplace add ark-tms/ai
 grok plugin install ark --trust
 ```
 
-**Grok Bot:**
+You can also browse and install plugins interactively in the TUI with `/marketplace` or `/plugin`.
 
-Install **ARK TMS** from **Connect Apps / Plugins Marketplace** once listed, or connect the remote MCP server directly at `https://arktms.com/mcp` with OAuth.
+**Grok Build (Desktop App, formerly Cursor):**
 
-### Claude Code & Cowork
-
-```text
-/plugin marketplace add ark-tms/ai
-/plugin install ark@ark-tms
-```
-
-After installing, run `/mcp` and sign in through the OAuth prompt with your ARK TMS account.
-
-### Antigravity
-
-```bash
-agy plugin install https://github.com/ark-tms/ai
-```
-
-Antigravity automatically registers the remote MCP server (`mcp_config.json`) and bundled skills (`skills/`). Complete the OAuth sign-in prompt when connecting.
-
-### Gemini CLI
-
-```bash
-gemini extensions install https://github.com/ark-tms/ai
-```
-
-Then authenticate with `/mcp auth ark` inside Gemini CLI.
-
-### OpenAI Codex
-
-Install the plugin from `ark-tms/ai` (or add `.mcp.json` and `skills/` to your Codex configuration), then complete OAuth sign-in when prompted.
-
-### Cursor
-
-Install from the Plugins panel, or sideload locally:
+Install from the **Customize** panel / Marketplace, or sideload locally:
 
 ```bash
 git clone https://github.com/ark-tms/ai.git ~/.cursor/plugins/local/ark
@@ -75,9 +44,71 @@ git clone https://github.com/ark-tms/ai.git ~/.cursor/plugins/local/ark
 
 Then reload the window and sign in via OAuth.
 
+**Grok Bot:**
+
+Install **ARK TMS** from **Connect Apps / Plugins Marketplace** once listed, or connect the remote MCP server directly at `https://arktms.com/mcp` with OAuth.
+
+### Claude Code, Cowork & Duet
+
+```text
+/plugin marketplace add ark-tms/ai
+/plugin install ark@ark-tms
+```
+
+After installing, run `/mcp` and sign in through the OAuth prompt with your ARK TMS account. **Claude Duet** inherits your Claude account's connectors and skills automatically once connected in Claude.
+
+### Antigravity
+
+```bash
+agy plugin install https://github.com/ark-tms/ai
+```
+
+Antigravity automatically registers the remote MCP server (`mcp_config.json`) and bundled skills (`skills/`). Complete the OAuth sign-in prompt when connecting. For enterprise Gemini Code Assist / Gemini CLI users, `gemini-extension.json` is also bundled (`gemini extensions install https://github.com/ark-tms/ai`, then `/mcp auth ark`).
+
+### OpenAI Codex & ChatGPT Dot
+
+Install the plugin from `ark-tms/ai` (or add `.mcp.json` and `skills/` to your Codex configuration), then complete OAuth sign-in when prompted. **ChatGPT Dot** automatically shares your installed ChatGPT and Codex plugins and MCP servers.
+
+### Meta Muse (Assistant & Muse Code)
+
+**Meta Muse Assistant (Web, Mobile, WhatsApp — Tools Only):**
+
+Consumer Meta Muse connects directly to remote Streamable HTTP MCP servers with OAuth rather than installing plugin repos. Because Muse enforces a **200-tool limit per connector**, pass `?areas=...` on the server URL (for example `https://arktms.com/mcp?areas=loads,quotes`) or choose a narrower OAuth consent preset such as **Operations**.
+
+Start a chat in Meta Muse (web, mobile app, or WhatsApp) to add an unlisted custom connector:
+
+```text
+Create a Custom Connector for a new remote MCP server.
+Name: ARK TMS
+Transport: remote streamable HTTP
+URL: https://arktms.com/mcp?areas=loads,quotes
+Auth: OAuth
+```
+
+Complete the ARK OAuth sign-in prompt when presented, and manage connected apps under **Settings → Connectors**.
+
+**Meta Muse Code (CLI):**
+
+Add `ark` to `~/.config/muse/settings.json` (including `"schema_version": 1`; optionally add `"headers": { "X-ARK-MCP-Areas": "loads,quotes" }` to narrow tools):
+
+```json
+{
+  "schema_version": 1,
+  "mcp_servers": {
+    "ark": {
+      "transport": "streamable_http",
+      "url": "https://arktms.com/mcp",
+      "mode": "optional"
+    }
+  }
+}
+```
+
+Authenticate with `muse mcp login ark` (or `/mcp` inside an interactive session). To load the bundled `SKILL.md` playbooks in Muse Code, copy the skill folders from `skills/` in a local clone into `~/.config/muse/skills/` or `~/.agents/skills/` (or reuse skills installed for Claude Code with `muse skills import --from claude`).
+
 ### Web Connectors (Tools Only)
 
-Web-only chat clients that do not load plugin skill bundles (such as Claude web, ChatGPT web, and Grok web) can still connect directly to the remote MCP server using OAuth:
+Other web and assistant clients that do not load plugin skill bundles (such as Claude web & Duet, ChatGPT web & Dot, Grok web, and Gemini Enterprise; Meta Muse Assistant is covered above) can connect directly to the remote MCP server using OAuth:
 
 ```text
 https://arktms.com/mcp

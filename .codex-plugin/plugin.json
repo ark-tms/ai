@@ -14,11 +14,14 @@
   "interface": {
     "displayName": "ARK TMS",
     "shortDescription": "Freight brokerage operations, dispatch, quoting, carrier vetting, EDI, and billing via ARK TMS.",
+    "developerName": "ARK TMS",
     "category": "Productivity",
     "brandColor": "#0F172A",
     "composerIcon": "./assets/icon.svg",
     "logo": "./assets/logo.png",
     "websiteURL": "https://arktms.com",
+    "privacyPolicyURL": "https://arktms.com/legal/privacy-policy",
+    "termsOfServiceURL": "https://arktms.com/legal/terms",
     "defaultPrompt": [
       "Show me today's open loads and urgent exceptions",
       "List active spot quotes waiting on carrier bids",

@@ -2,6 +2,7 @@
   "name": "ark",
   "version": "1.0.0",
   "description": "Official ARK TMS agent plugin for freight brokerages — connect via remote MCP with OAuth and freight brokerage playbooks.",
+  "logo": "assets/logo.svg",
   "author": {
     "name": "ARK TMS",
     "url": "https://arktms.com"
@@ -9,20 +10,19 @@
   "homepage": "https://arktms.com",
   "repository": "https://github.com/ark-tms/ai",
   "license": "MIT",
-  "capabilities": {
-    "mcp": ".mcp.json",
-    "skills": "skills/"
-  },
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "ARK TMS",
         "shortDescription": "Freight brokerage operations, dispatch, quoting, carrier vetting, EDI, and billing via ARK TMS.",
+        "developerName": "ARK TMS",
         "category": "Productivity",
         "brandColor": "#0F172A",
         "composerIcon": "./assets/icon.svg",
         "logo": "./assets/logo.png",
         "websiteURL": "https://arktms.com",
+        "privacyPolicyURL": "https://arktms.com/legal/privacy-policy",
+        "termsOfServiceURL": "https://arktms.com/legal/terms",
         "defaultPrompt": [
           "Show me today's open loads and urgent exceptions",
           "List active spot quotes waiting on carrier bids",
